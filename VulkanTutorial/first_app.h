@@ -2,6 +2,11 @@
 #include "lve_window.h"
 #include "lve_pipeline.h"
 #include "lve_device.h"
+#include "lve_swap_chain.h"
+#include "lve_model.h"
+
+#include <memory>
+#include <vector>
 
 namespace lve 
 {
@@ -11,20 +16,36 @@ namespace lve
 		static constexpr int WIDTH = 800;
 		static constexpr int HEIGHT = 600;
 
+		FirstApp();
+		~FirstApp();
+
+		FirstApp(const LveWindow&) = delete;
+		FirstApp& operator=(const LveWindow&) = delete;
+
 		void run();
 
 	private:
+		void loadModels();
+		void createPipelineLayout();
+		void createPipeline();
+		void createCommandBuffers();
+		void drawFrame();
+
+
 		LveWindow lveWindow{ WIDTH, HEIGHT, "Hello Vulkan!" };
 		//Equivalent to below
 		//LveWindow lveWindow = LveWindow(WIDTH, HEIGHT, "Hello Vulkan!");
 
 		LveDevice lveDevice{ lveWindow };
 
-		LvePipeline lvePipeline{
-			lveDevice, 
-			"simple_shader.vert.spv", 
-			"simple_shader.frag.spv", 
-			LvePipeline::defaultPipelineConfigInfo(WIDTH, HEIGHT)};
+		LveSwapChain lveSwapChain { lveDevice, lveWindow.getExtent() };
+
+		std::unique_ptr<LvePipeline> lvePipeline;
+
+		VkPipelineLayout pipelineLayout;
+		std::vector<VkCommandBuffer> commandBuffers;
+
+		std::unique_ptr<LveModel> lveModel;
 
 
 

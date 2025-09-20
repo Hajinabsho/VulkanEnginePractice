@@ -1,0 +1,45 @@
+#pragma once
+#include "lve_device.h"
+
+#define GLM_FORCE_RADIANS
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
+
+#include <glm/glm.hpp>
+
+//Take vertex data on CPU allocate the memory on GPU and transfer the data to GPU
+namespace lve {
+	class LveModel
+	{
+	public:
+		struct Vertex {
+			glm::vec2 position;
+
+			static std::vector<VkVertexInputBindingDescription> getBindingDescriptions();
+			static std::vector<VkVertexInputAttributeDescription> getAttributeDescriptions();
+		};
+
+		LveModel(LveDevice &device, const std::vector<Vertex> &vertices);
+		~LveModel();
+
+		LveModel(const LveWindow&) = delete;
+		LveModel& operator=(const LveWindow&) = delete;
+
+		void bind(VkCommandBuffer commandBuffer);
+		void draw(VkCommandBuffer commandBuffer);
+
+	private:
+		void createVertexBuffers(const std::vector<Vertex>& vertices);
+
+		
+		
+		LveDevice& lveDevice;
+		VkBuffer vertexBuffer;
+		VkDeviceMemory vertexBufferMemory;
+		uint32_t vertexCount;
+
+		
+
+	};
+
+}
+
